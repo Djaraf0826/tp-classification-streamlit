@@ -28,17 +28,17 @@ st.set_page_config(page_title="Classification – choix automatique du modèle",
 SITUATIONS = {
     "Dépistage : ne rater aucun cas positif": {
         "metrique": "recall",
-        "explication": "Rater un cas positif (ex. un cancer) est très grave. "
-                       "On privilégie le **rappel**, et on baisse le seuil si besoin.",
+        "explication": "Rater un cas positif est l'erreur la plus grave (ex. un cancer non détecté). "
+                       "On privilégie le **rappel** : retrouver le plus de cas positifs possible.",
     },
     "Éviter les fausses alertes": {
         "metrique": "precision",
-        "explication": "Chaque fausse alerte coûte cher (examens inutiles, stress). "
-                       "On privilégie la **précision**.",
+        "explication": "Se tromper en annonçant une classe coûte cher (ex. une alerte inutile). "
+                       "On privilégie la **précision** : quand le modèle annonce une classe, il doit avoir raison.",
     },
     "Équilibre entre les deux erreurs": {
         "metrique": "f1",
-        "explication": "Les deux erreurs ont à peu près le même coût. "
+        "explication": "Toutes les erreurs ont à peu près le même coût. "
                        "On privilégie le **F1**, qui combine précision et rappel.",
     },
 }
@@ -116,6 +116,9 @@ st.sidebar.caption("TP Classification – Master 2 Génie logiciel, UASZ\n\n"
 # ------------------------------------------------------------------
 st.title("Classification : le programme choisit la méthode")
 st.write(SITUATIONS[situation]["explication"])
+if not binaire:
+    st.caption("Il y a plus de deux classes : la métrique est calculée pour chaque classe, "
+               "puis on fait la moyenne (version « macro »). Le réglage du seuil ne s'applique pas.")
 
 c1, c2, c3 = st.columns(3)
 c1.metric("Individus", X.shape[0])
@@ -165,7 +168,7 @@ else:
     nom_choisi = max(scores_cv, key=scores_cv.get)
 
 st.header("1. Quel modèle pour cette situation ?")
-tableau = (pd.Series(scores_cv, name=f"{NOMS_METRIQUES[metrique]} moyen (validation croisée)")
+tableau = (pd.Series(scores_cv, name=f"{NOMS_METRIQUES[metrique]} – moyenne en validation croisée")
            .sort_values(ascending=False).to_frame())
 col_a, col_b = st.columns([3, 2])
 col_a.dataframe(tableau.style.format("{:.3f}").highlight_max(color="#c8e6c9"))
